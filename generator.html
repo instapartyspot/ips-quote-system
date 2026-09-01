@@ -1117,6 +1117,7 @@ let currentPhase='quote';
 
 const CHAIR_UPGRADES=[
   {id:'cu0',name:'Padded White Folding Chairs',full:3.25,unit:'ea',note:'San Dimas only'},
+  {id:'cu2',name:'Padded Brown Folding Chairs',full:3.50,unit:'ea',note:'San Dimas only'},
   {id:'cu1',name:'Gold Chiavari Chairs',full:5.50,unit:'ea',note:'San Dimas only'},
 ];
 // Runner and Overlay are separately-priced add-ons, distinct from the flat
@@ -1124,6 +1125,7 @@ const CHAIR_UPGRADES=[
 const LINEN_UPGRADES=[
   {id:'lu3',name:'Table Runner',full:8,unit:'ea'},
   {id:'lu5',name:'Overlay',full:10,unit:'ea'},
+  {id:'lu4',name:'Napkins',full:1,unit:'ea'},
 ];
 const TABLE_UPGRADES=[
   {id:'tu0',name:'Charger Plates',full:1,unit:'ea',hasSel:true,selOpts:['Gold','Silver'],selLabel:'Finish'},
@@ -1495,8 +1497,8 @@ function calcVendors(){
     let cb=document.getElementById('vnd_'+v.id);
     if(!cb||!cb.checked)return;
     let val=parseFloat((document.getElementById('vnd_'+v.id+'_val')||{}).value)||0;
-    if(val>0){total+=val;lines.push({item:v.icon+' '+v.name+' (Vendor)',qty:1,unit:'$'+val.toFixed(2),ext:'$'+val.toFixed(2),cls:''});}
-    else{lines.push({item:v.icon+' '+v.name+' (Vendor Referral)',qty:1,unit:'TBD',ext:'—',cls:'note-row'});}
+    if(val>0){total+=val;lines.push({item:v.name+' (Vendor)',qty:1,unit:'$'+val.toFixed(2),ext:'$'+val.toFixed(2),cls:''});}
+    else{lines.push({item:v.name+' (Vendor Referral)',qty:1,unit:'TBD',ext:'—',cls:'note-row'});}
   });
   return{total,lines};
 }
