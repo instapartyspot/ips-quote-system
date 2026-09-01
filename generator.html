@@ -1239,7 +1239,7 @@ function calcPD(){
     let qty=w.hasQty?parseInt((document.getElementById('pdqty_'+w.id)||{}).value||1):1;
     let amt=w.price*qty;
     total+=amt;
-    let label=w.name+(col?' – '+col:'')+(w.hasQty?' ('+qty+' sections)':'');
+    let label='Pipe and Drapery – '+w.name+(col?' – '+col:'')+(w.hasQty?' ('+qty+' sections)':'');
     lines.push({label,amt});
   });
   return{total,lines};
