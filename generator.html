@@ -777,7 +777,7 @@ body{padding-top:42px;}
 <div class="section">
   <div class="sec-header"><div class="sec-icon" style="background:rgba(165,148,255,.15);color:var(--purple);">🪄</div><div class="sec-title">Pipe &amp; Drape</div><span class="sec-badge" style="background:rgba(165,148,255,.1);color:var(--purple);border:1px solid rgba(165,148,255,.2);">No Discount · Service Pricing</span></div>
   <div class="notice">Click to select walls. Enter drapery color for each selected wall.</div>
-  <div class="svc-grid" id="pd-grid"><div class="svc-card" id="pdc_pdw_tv1"><div class="svc-top"><input type="checkbox" class="svc-cb" id="pdcb_pdw_tv1"><div class="svc-info"><div class="svc-name">TV Wall 1</div><div class="svc-note">Azusa TV wall (left)</div></div><div class="svc-price">$50</div></div><div class="svc-sub" id="pdi_pdw_tv1" style="display: none;"><input type="text" class="svc-custom-in" id="pdcol_pdw_tv1" placeholder="Drapery color…" style="width: 100%;"></div></div><div class="svc-card" id="pdc_pdw_tv2"><div class="svc-top"><input type="checkbox" class="svc-cb" id="pdcb_pdw_tv2"><div class="svc-info"><div class="svc-name">TV Wall 2</div><div class="svc-note">Azusa TV wall (right)</div></div><div class="svc-price">$50</div></div><div class="svc-sub" id="pdi_pdw_tv2" style="display: none;"><input type="text" class="svc-custom-in" id="pdcol_pdw_tv2" placeholder="Drapery color…" style="width: 100%;"></div></div><div class="svc-card" id="pdc_pdw_win"><div class="svc-top"><input type="checkbox" class="svc-cb" id="pdcb_pdw_win"><div class="svc-info"><div class="svc-name">Window Wall</div><div class="svc-note">Azusa window wall</div></div><div class="svc-price">$100</div></div><div class="svc-sub" id="pdi_pdw_win" style="display: none;"><input type="text" class="svc-custom-in" id="pdcol_pdw_win" placeholder="Drapery color…" style="width: 100%;"></div></div><div class="svc-card" id="pdc_pdw_hedge"><div class="svc-top"><input type="checkbox" class="svc-cb" id="pdcb_pdw_hedge"><div class="svc-info"><div class="svc-name">Boxwood Hedge Wall</div><div class="svc-note">Azusa hedge wall</div></div><div class="svc-price">$50</div></div><div class="svc-sub" id="pdi_pdw_hedge" style="display: none;"><input type="text" class="svc-custom-in" id="pdcol_pdw_hedge" placeholder="Drapery color…" style="width: 100%;"></div></div><div class="svc-card" id="pdc_pdw_sec"><div class="svc-top"><input type="checkbox" class="svc-cb" id="pdcb_pdw_sec"><div class="svc-info"><div class="svc-name">Per 10ft Section</div><div class="svc-note">Custom length — enter # of sections</div></div><div class="svc-price">$50 / 10ft section</div></div><div class="svc-sub" id="pdi_pdw_sec" style="display: none;"><input type="text" class="svc-custom-in" id="pdcol_pdw_sec" placeholder="Drapery color…" style="width: 100%;"><input type="number" class="svc-custom-in" id="pdqty_pdw_sec" placeholder="# of 10ft sections" min="1" style="width: 100%; margin-top: 4px;"></div></div></div>
+  <div class="svc-grid" id="pd-grid"><div class="svc-card" id="pdc_pdw_tv1"><div class="svc-top"><input type="checkbox" class="svc-cb" id="pdcb_pdw_tv1"><div class="svc-info"><div class="svc-name">TV Wall 1</div><div class="svc-note">Azusa TV wall (left)</div></div><div class="svc-price">$100</div></div><div class="svc-sub" id="pdi_pdw_sec" style="display: none;"><input type="text" class="svc-custom-in" id="pdcol_pdw_sec" placeholder="Drapery color…" style="width: 100%;"><input type="number" class="svc-custom-in" id="pdqty_pdw_sec" placeholder="# of 10ft sections" min="1" style="width: 100%; margin-top: 4px;"></div></div></div>
 </div>
 
 <!-- SERVICES -->
@@ -1164,10 +1164,10 @@ const DECOR_UPGRADES=[
 // Photobooth is in DECOR_UPGRADES
 const PHOTO_UPGRADES=[];
 const PD_WALLS=[
-  {id:'pdw_tv1',name:'TV Wall 1',price:50,note:'Azusa TV wall (left)'},
-  {id:'pdw_tv2',name:'TV Wall 2',price:50,note:'Azusa TV wall (right)'},
-  {id:'pdw_win',name:'Window Wall',price:100,note:'Azusa window wall'},
-  {id:'pdw_hedge',name:'Boxwood Hedge Wall',price:50,note:'Azusa hedge wall'},
+  {id:'pdw_tv1',name:'TV Wall 1',price:100,note:'Azusa TV wall (left)'},
+  {id:'pdw_tv2',name:'TV Wall 2',price:100,note:'Azusa TV wall (right)'},
+  {id:'pdw_win',name:'Window Wall',price:200,note:'Azusa window wall'},
+  {id:'pdw_hedge',name:'Boxwood Hedge Wall',price:100,note:'Azusa hedge wall'},
   {id:'pdw_sec',name:'Per 10ft Section',price:50,note:'Custom length — enter # of sections',hasQty:true},
 ];
 
