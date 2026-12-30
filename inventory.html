@@ -140,7 +140,8 @@ body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;min
   <div class="venue-bar">
     <div class="venue-chip active" data-venue="all" onclick="setVenue('all')">All Venues</div>
     <div class="venue-chip" data-venue="San Dimas" onclick="setVenue('San Dimas')">📍 San Dimas</div>
-    <div class="venue-chip" data-venue="Azusa" onclick="setVenue('Azusa')">📍 Azusa</div>
+    <div class="venue-chip" data-venue="Azusa" onclick="setVenue('Azusa')">📍 Azusa Venue</div>
+    <div class="venue-chip" data-venue="Azusa Studio" onclick="setVenue('Azusa Studio')">📍 Azusa Studio</div>
   </div>
 
   <div id="inv-content">
@@ -158,7 +159,7 @@ body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;min
       <div class="form-field"><label>Event Date</label><input id="ma-evdate" type="date"></div>
       <div class="form-field"><label>Session Start</label><input id="ma-sessstart" placeholder="e.g. 5:00 PM"></div>
       <div class="form-field"><label>Session End</label><input id="ma-sessend" placeholder="e.g. 10:00 PM"></div>
-      <div class="form-field"><label>Venue</label><select id="ma-venue"><option>San Dimas</option><option>Azusa</option></select></div>
+      <div class="form-field"><label>Venue</label><select id="ma-venue"><option value="San Dimas">San Dimas</option><option value="Azusa">Azusa Venue</option><option value="Azusa Studio">Azusa Studio</option></select></div>
       <div class="form-field"><label>Event Type</label><input id="ma-evtype" placeholder="e.g. Quinceañera"></div>
     </div>
     <div class="form-grid full">
@@ -280,14 +281,21 @@ function fmtDate(str){
   return d.toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric',year:'numeric'});
 }
 function getWindowBounds(win){
-  let now=new Date(); now.setHours(0,0,0,0);
-  let end=new Date(now);
-  if(win==='week'){end.setDate(end.getDate()+(6-end.getDay()));}
-  else if(win==='2weeks'){end.setDate(end.getDate()+14);}
-  else if(win==='month'){end.setDate(end.getDate()+28);}
-  else if(win==='3months'){end.setDate(end.getDate()+90);}
-  return{start:now,end};
+  // Full Monday-Sunday weeks, starting with this week's Monday
+  let start=new Date(); start.setHours(0,0,0,0);
+  start.setDate(start.getDate()-(start.getDay()+6)%7);
+  let weeks={'week':1,'2weeks':2,'month':4,'3months':13}[win]||1;
+  let end=new Date(start);
+  end.setDate(end.getDate()+weeks*7-1);
+  return{start,end};
 }
+function windowRangeLabel(win){
+  let{start,end}=getWindowBounds(win);
+  let f=d=>d.toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'});
+  return f(start)+' – '+f(end);
+}
+// Older rows store the Azusa Venue as "Azusa"
+function venueLabel(v){return v==='Azusa'?'Azusa Venue':(v||'—');}
 function inWindow(order,win){
   let d=parseDate(order.eventDate);
   if(!d||isNaN(d))return false;
@@ -300,7 +308,8 @@ function inWindow(order,win){
 // ═══════════════════════════════════════════════════════════
 function parseLineItems(order){
   if(!order.lineItems)return{linens:[],upgrades:[],services:[],vendors:[],pipedrape:[]};
-  try{return JSON.parse(order.lineItems);}catch(e){return{linens:[],upgrades:[],services:[],vendors:[],pipedrape:[]};}
+  // Quote-only rows can hold the word "null" here, which must not break the page
+  try{let p=JSON.parse(order.lineItems);if(p&&typeof p==='object')return p;return{linens:[],upgrades:[],services:[],vendors:[],pipedrape:[]};}catch(e){return{linens:[],upgrades:[],services:[],vendors:[],pipedrape:[]};}
 }
 
 function fmtItem(item){
@@ -379,7 +388,7 @@ function render(){
   filtered.sort((a,b)=>(parseDate(a.eventDate)||0)-(parseDate(b.eventDate)||0));
   let container=document.getElementById('inv-content');
   if(filtered.length===0){
-    container.innerHTML='<div class="empty-state"><div class="big-icon">✅</div>No booked events in this time window.</div>';
+    container.innerHTML='<div class="empty-state"><div class="big-icon">✅</div>No booked events for '+windowRangeLabel(currentWindow)+'.</div>';
     return;
   }
   let agg=aggregateOrders(filtered);
@@ -398,7 +407,7 @@ function renderTotals(agg,count){
     {key:'pipedrape',label:'🎪 Pipe & Drape'},
   ];
   let html=`<div class="totals-section">
-    <h2>📊 Combined Inventory — ${count} event${count!==1?'s':''} in window</h2>
+    <h2>📊 Combined Inventory — ${count} event${count!==1?'s':''} · ${windowRangeLabel(currentWindow)}</h2>
     <div class="totals-grid">`;
   cats.forEach(c=>{
     let items=agg[c.key]||[];
@@ -442,7 +451,7 @@ function renderCards(orders){
           <div class="event-card-name">${o.firstName||''} ${o.lastName||''}</div>
           <div class="event-card-meta">${fmtDate(o.eventDate)}${session?' · '+session:''} · ${o.evtype||''}</div>
         </div>
-        <span class="event-card-badge">📍 ${o.venue||'—'}</span>
+        <span class="event-card-badge">📍 ${venueLabel(o.venue)}</span>
       </div>
       <div class="event-card-body">`;
     if(!hasSomeInv){html+=`<div class="no-inventory">No inventory data — re-save this order through the Generator to populate.</div>`;}
@@ -559,7 +568,7 @@ async function exportPDF(){
     {key:'pipedrape',label:'Pipe & Drape'},
   ];
   let windowLabels={'week':'This Week','2weeks':'Next 2 Weeks','month':'Next Month','3months':'Next 3 Months'};
-  let venueLabel=currentVenue==='all'?'All Venues':currentVenue;
+  let venueName=currentVenue==='all'?'All Venues':venueLabel(currentVenue);
   // Build a clean HTML document for the PDF
   let html=`<!DOCTYPE html><html><head><meta charset="UTF-8"><style>
     body{font-family:Arial,sans-serif;font-size:12px;color:#111;padding:24px;}
@@ -575,7 +584,7 @@ async function exportPDF(){
     .header-line{color:#888;font-size:11px;margin-bottom:16px;}
   </style></head><body>
   <h1>📦 IPS Inventory — ${windowLabels[currentWindow]}</h1>
-  <div class="header-line">${venueLabel} · ${filtered.length} event${filtered.length!==1?'s':''} · Generated ${new Date().toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric',year:'numeric'})}</div>
+  <div class="header-line">${windowRangeLabel(currentWindow)} · ${venueName} · ${filtered.length} event${filtered.length!==1?'s':''} · Generated ${new Date().toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric',year:'numeric'})}</div>
   <h2>COMBINED INVENTORY TOTALS</h2>
   <div class="totals-block">`;
   cats.forEach(c=>{
@@ -595,7 +604,7 @@ async function exportPDF(){
     let inv=parseLineItems(o);
     let session=[o.sessStart,o.sessEnd].filter(Boolean).join('–');
     html+=`<div class="event-block">
-      <div class="event-name">${o.firstName||''} ${o.lastName||''} — ${o.venue||''}</div>
+      <div class="event-name">${o.firstName||''} ${o.lastName||''} — ${venueLabel(o.venue)}</div>
       <div class="event-meta">${fmtDate(o.eventDate)}${session?' · '+session:''} · ${o.evtype||''}</div>`;
     cats.forEach(c=>{
       let items=inv[c.key]||[];

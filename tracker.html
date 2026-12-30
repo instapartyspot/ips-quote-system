@@ -192,7 +192,7 @@ h1,h2,h3{font-family:'Playfair Display',serif;}
       <div class="form-field"><label>Session End</label><input id="ma-sessend" placeholder="e.g. 7:00 PM"></div>
 
       <div class="form-field"><label>Event Type</label><input id="ma-evtype" placeholder="e.g. Quinceañera"></div>
-      <div class="form-field"><label>Venue</label><select id="ma-venue"><option value="San Dimas">San Dimas</option><option value="Azusa">Azusa</option></select></div>
+      <div class="form-field"><label>Venue</label><select id="ma-venue"><option value="San Dimas">San Dimas</option><option value="Azusa">Azusa Venue</option><option value="Azusa Studio">Azusa Studio</option></select></div>
       <div class="form-field"><label>Total Quoted ($)</label><input id="ma-total" type="number" step="0.01"></div>
       <div class="form-field"><label>Mode</label><select id="ma-mode"><option value="QUOTE">Quote</option><option value="SALES-ORDER">Sales Order</option></select></div>
     </div>
@@ -211,9 +211,9 @@ h1,h2,h3{font-family:'Playfair Display',serif;}
   <div class="modal-box">
     <h2 id="sm-title">Review Before Sending</h2>
     <div class="sm-meta" id="sm-meta">To: —</div>
-    <div class="sm-label">Subject</div>
-    <div class="sm-value" id="sm-subject"></div>
-    <div class="sm-label">Body</div>
+    <div class="sm-label">Subject (editable)</div>
+    <div class="sm-value" id="sm-subject" contenteditable="true"></div>
+    <div class="sm-label">Body (editable)</div>
     <div class="sm-value" id="sm-body" contenteditable="true"></div>
     <div class="modal-actions">
       <button class="btn btn-cancel" onclick="closeSendModal()">Cancel</button>
@@ -444,6 +444,13 @@ function fmtShortDate(isoOrDateStr){
   if(isNaN(d))return isoOrDateStr;
   return d.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});
 }
+// Subject-line date, matching how dates look in Gmail: 1/2/2026
+function fmtSlashDate(str){
+  let m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(str||'');
+  return m?(+m[2])+'/'+(+m[3])+'/'+m[1]:fmtShortDate(str);
+}
+// Older rows store the Azusa Venue as "Azusa"
+function venueLabel(v){return v==='Azusa'?'Azusa Venue':(v||'—');}
 // Open = anything not yet Booked or Lost
 function isOpenQuote(q){return q.Status!=='Booked'&&q.Status!=='Lost';}
 
@@ -644,7 +651,7 @@ function renderQuoteCard(q){
     </div>
     <div>
       <div class="qc-field-label">Event</div>
-      <div class="qc-field-value">${fmtShortDate(q.EventDate)} · ${q.Venue||'—'}</div>
+      <div class="qc-field-value">${fmtShortDate(q.EventDate)} · ${venueLabel(q.Venue)}</div>
       <div class="qc-meta">${q.EventType||''}${q.SessionStart?' · '+q.SessionStart+(q.SessionEnd?'–'+q.SessionEnd:''):''}</div>
 
     </div>
@@ -696,7 +703,7 @@ function renderBreakdownView(list,groupKey){
     let open=items.filter(isOpenQuote).length;
     let winRate=(booked+lost)>0?Math.round((booked/(booked+lost))*100):0;
     html+=`<div style="margin-bottom:8px;">
-      <h3 style="color:var(--gold2);font-size:15px;margin-bottom:8px;">${key} — ${items.length} total · ${open} open · ${booked} booked · ${winRate}% win rate</h3>
+      <h3 style="color:var(--gold2);font-size:15px;margin-bottom:8px;">${groupKey==='Venue'?venueLabel(key):key} — ${items.length} total · ${open} open · ${booked} booked · ${winRate}% win rate</h3>
       <div class="quotes-grid">${items.map(renderQuoteCard).join('')}</div>
     </div>`;
   });
@@ -798,7 +805,7 @@ function buildFollowUp1(q){
   let venue='Insta Party Spot '+(q.Venue||'');
   let evDate=fmtShortDate(q.EventDate);
   return {
-    subject:`Insta Party Spot - Following Up — Your ${evDate} Event in ${q.Venue||'Our Venue'}`,
+    subject:`Insta Party Spot - Following Up — Your ${fmtSlashDate(q.EventDate)} Event in ${q.Venue||'Our Venue'}`,
     body:`Hi ${fname},\n\nI just wanted to follow up on the quote we sent over for your ${evDate} event at our ${q.Venue||''} location — see if anything's coming to mind as you look it over.\n\nIf you have any questions about the quote, the space, or anything else, just let me know — happy to help however we can.\n\nAnd if you've decided to go a different direction, no worries at all — we would just appreciate knowing either way.\n\nThanks again, and hope to hear from you soon!\n\nInsta Party Spot\nwww.instapartyspot.com\n626.629.8466`
   };
 }
@@ -854,10 +861,12 @@ function closeSendModal(){
 async function confirmSend(){
   if(!ipsPendingSend)return;
   let p=ipsPendingSend;
-  let editedBody=document.getElementById('sm-body').textContent; // allow last-second edits
+  let editedBody=document.getElementById('sm-body').innerText; // allow last-second edits (innerText keeps new lines)
+  let editedSubject=document.getElementById('sm-subject').innerText.replace(/\s+/g,' ').trim();
+  if(!editedSubject){alert('Add a subject line first.');return;}
   let htmlBody=editedBody.replace(/\n/g,'<br>');
   let result=await callIpsBackend('sendEmail',{
-    to:p.to,subject:p.subject,htmlBody:htmlBody,
+    to:p.to,subject:editedSubject,htmlBody:htmlBody,
     quoteId:p.quoteId,markStatus:p.markStatus
   });
   if(result.ok){
