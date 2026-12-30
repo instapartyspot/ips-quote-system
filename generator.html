@@ -1908,10 +1908,10 @@ function buildLines(t){
     if(isComped){
       lines.push({item:'• '+u.name+(extra?' ('+extra+')':'')+' — Comped',qty,unit:'$0.00/'+u.unit,ext:'$0.00',cls:'inc'});
     } else if(isSpecialPriced(u)){
-      lines.push({item:'• '+u.name+(extra?' ('+extra+')':'')+' – Special Pricing',qty,unit:'$'+u.specialPrice.toFixed(2)+'/'+u.unit,ext:'$'+(u.specialPrice*qty).toFixed(2),cls:''});
+      lines.push({item:'• '+u.name+(extra?' ('+extra+')':'')+' – Special Pricing',qty,unit:'$'+u.specialPrice.toFixed(2)+(u.unit==='event'?'':'/'+u.unit),ext:'$'+(u.specialPrice*qty).toFixed(2),cls:''});
     } else {
       discLine+=fullU*0.2*qty;
-      lines.push({item:'• '+u.name+(extra?' ('+extra+')':''),qty,unit:'$'+ipsU.toFixed(2)+'/'+u.unit,ext:'$'+(ipsU*qty).toFixed(2),cls:'upg-r'});
+      lines.push({item:'• '+u.name+(extra?' ('+extra+')':''),qty,unit:'$'+ipsU.toFixed(2)+(u.unit==='event'?'':'/'+u.unit),ext:'$'+(ipsU*qty).toFixed(2),cls:'upg-r'});
     }
   });
   // Add linen rows to quote output
