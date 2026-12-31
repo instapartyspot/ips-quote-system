@@ -487,8 +487,8 @@ body{padding-top:42px;}
     <div class="field">
       <label>Deposit Amount</label>
       <select id="deposit" onchange="onDepositChange()">
-        <option value="200">$200 (San Dimas standard)</option>
-        <option value="400">$400 (Azusa Venue &amp; Studio standard)</option>
+        <option value="200">$200 (San Dimas &amp; Azusa Studio standard)</option>
+        <option value="400">$400 (Azusa Venue standard)</option>
         <option value="500">$500</option>
         <option value="600">$600</option>
         <option value="custom">Custom amount</option>
@@ -1145,7 +1145,7 @@ const IPS_EMAIL_SIGNATURE_HTML = `<br><br>Thanks,<br><br>Insta Party Spot / VMA 
 const RATES={
   sd:{sat:800,other:700,clean:60,hr:95,dep:200},
   az:{sat:1450,other:1350,clean:125,hr:190,dep:400},
-  st:{sat:900,other:800,clean:60,hr:95,dep:400}
+  st:{sat:900,other:800,clean:60,hr:95,dep:200}
 };
 // Venue names and addresses. trackerName is what gets stored in the Tracker
 // Sheet: the Azusa Venue stays "Azusa" there so it matches every older row.
@@ -2409,6 +2409,7 @@ async function saveQuote(returnState){
     specialRateCb:document.getElementById('special-rate-cb')?.checked||false,
     specialRateVal:document.getElementById('special-rate-val')?.value||'',
     studioAddon:studioAddonOn(),
+    hostExplained:document.getElementById('host-checklist-cb').checked,
     pdWalls:(function(){let o={};PD_WALLS.forEach(w=>{let card=document.getElementById('pdc_'+w.id);let col=document.getElementById('pdcol_'+w.id);let qty=document.getElementById('pdqty_'+w.id);o[w.id]={active:card?card.classList.contains('active'):false,col:col?col.value:'',qty:qty?qty.value:'1'};});return o;})(),
     timeline:document.getElementById('timeline')?.value||'',
     notes:document.getElementById('notes')?.value||'',
@@ -2932,6 +2933,7 @@ async function sendQuoteEmail(){
   }
 }
 
+function setHostExplained(on){let cb=document.getElementById('host-checklist-cb');cb.checked=on;cb.closest('label').style.background=on?'rgba(200,168,75,0.15)':'var(--card2)';}
 // Puts the form back to blank before a saved quote is loaded, so nothing from the
 // previous quote (pipe & drape, special rate, bartender hours...) carries over.
 function clearFormForLoad(){
@@ -2944,6 +2946,7 @@ function clearFormForLoad(){
   g('add-hours').value='0';
   g('special-rate-cb').checked=false;toggleSpecialRate();
   g('studio-addon-cb').checked=false;
+  setHostExplained(false);
   g('double-cb').checked=false;g('double-options').style.display='none';doubleStartTime='10:00 AM';
   Object.keys(inclusions).forEach(k=>{inclusions[k]=true;});renderInclusionToggles();
   PD_WALLS.forEach(w=>{
@@ -2984,7 +2987,7 @@ function restoreEventType(s){
 async function checkReload(s){
   let now=await saveQuote(true),out=[];
   let label={fname:'First name',lname:'Last name',evtype:'Event type',evdate:'Event date',sessstart:'Start time',sessend:'End time',addhours:'Additional hours',
-    deposit:'Deposit',depositCustomVal:'Custom deposit',notes:'Internal notes',specialRateVal:'Special rate',studioAddon:'Azusa Studio add-on',pdWalls:'Pipe & Drape',
+    deposit:'Deposit',depositCustomVal:'Custom deposit',notes:'Internal notes',specialRateVal:'Special rate',studioAddon:'Azusa Studio add-on',hostExplained:'Host service checklist',pdWalls:'Pipe & Drape',
     tableRows:'Tables',linenRows:'Linens',upgrades:'Upgrades',services:'Services',vendors:'Vendors',customRows:'Custom items',inclusions:'Standard inclusions',
     payAmount:'Payment amount',loc:'Venue',isDouble:'Double session'};
   let same=(a,b)=>{
@@ -3038,6 +3041,7 @@ function loadQuote(event){
       let locBtns=document.querySelectorAll('.loc-btn');
       if(s.loc==='az'){setLoc('az',locBtns[1]);}else if(s.loc==='st'){setLoc('st',locBtns[2]);}else{setLoc('sd',locBtns[0]);}
       document.getElementById('studio-addon-cb').checked=s.loc==='az'&&!!s.studioAddon;
+      setHostExplained(!!s.hostExplained);
       // Deposit goes after the location, because picking a location sets its default
       setVal('deposit',s.deposit);setVal('deposit-custom',s.depositCustomVal);
       document.getElementById('deposit-custom').style.display=s.deposit==='custom'?'block':'none';
